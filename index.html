@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#081c19">
+  <title>Christmas Party 2026 — RSVP</title>
+  <meta name="description" content="Mobile RSVP invitation for the Christmas Party 2026. Select your bungalow, guest count, food &amp; drink preferences, and drop a suggestion in the gift box.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Ambient falling snow + celebratory confetti canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Twinkling fairy light string across the top edge -->
+  <div class="fairy-lights" aria-hidden="true">
+    <span class="bulb b-gold"></span>
+    <span class="bulb b-red"></span>
+    <span class="bulb b-warm"></span>
+    <span class="bulb b-green"></span>
+    <span class="bulb b-gold"></span>
+    <span class="bulb b-red"></span>
+    <span class="bulb b-warm"></span>
+    <span class="bulb b-green"></span>
+    <span class="bulb b-gold"></span>
+    <span class="bulb b-red"></span>
+    <span class="bulb b-warm"></span>
+    <span class="bulb b-green"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <button type="button" id="btn-back" class="icon-btn" aria-label="Go back" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <div class="step-indicator" id="step-indicator" hidden>
+        <div class="step-label" id="step-label">Step 1 of 5</div>
+        <div class="bauble-track" aria-hidden="true">
+          <span class="bauble" data-for="2"></span>
+          <span class="bauble" data-for="3"></span>
+          <span class="bauble" data-for="4"></span>
+          <span class="bauble" data-for="5"></span>
+          <span class="bauble" data-for="6"></span>
+        </div>
+      </div>
+
+      <button type="button" id="btn-motion" class="icon-btn motion-toggle" aria-label="Pause snow and lights">
+        <svg id="icon-motion-pause" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+        </svg>
+        <svg id="icon-motion-play" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polygon points="6 4 20 12 6 20 6 4"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Step Viewport -->
+    <main class="stage" id="stage" aria-live="polite">
+      <!-- SCREEN 1: ARE YOU IN? -->
+      <section class="step-card active" data-step="1" id="screen-1" aria-label="Party invitation">
+        <div class="hero-ornament" aria-hidden="true">
+          <div class="ornament-string"></div>
+          <div class="ornament-ball">
+            <div class="ornament-cap"></div>
+            <svg viewBox="0 0 64 64" width="44" height="44" class="ornament-star" fill="none">
+              <path d="M32 10l4.8 14.8H52L39.6 33.8l4.8 14.8L32 39.6l-12.4 9 4.8-14.8L12 24.8h15.2L32 10z" fill="url(#goldGrad)"/>
+              <defs>
+                <linearGradient id="goldGrad" x1="12" y1="10" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fff4c4"/>
+                  <stop offset="0.5" stop-color="#f5c86b"/>
+                  <stop offset="1" stop-color="#c98e29"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <p class="script-greeting">Merry Christmas</p>
+        <h1 class="display-title" id="event-title">Christmas Party</h1>
+        <p class="year-ribbon" id="event-year">2026</p>
+
+        <div class="event-meta" id="event-meta">
+          <span class="meta-chip" id="meta-date">25 December 2026</span>
+          <span class="meta-dot" aria-hidden="true">•</span>
+          <span class="meta-chip" id="meta-time">7:30 PM Onwards</span>
+        </div>
+
+        <div class="invite-box glass-panel">
+          <h2 class="invite-question">Are you in for the Christmas Party?</h2>
+          <p class="invite-sub" id="event-tagline">Warm lights, good food, and festive cheer together!</p>
+
+          <div class="rsvp-actions">
+            <button type="button" id="btn-rsvp-yes" class="btn btn-primary btn-xl pulse-soft">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2l2.4 5.2L20 9l-4.2 3.8L17 19l-5-3-5 3 1.2-6.2L4 9l5.6-1.8L12 2z"/>
+              </svg>
+              <span>Yes, I'm In!</span>
+            </button>
+
+            <button type="button" id="btn-rsvp-no" class="btn btn-ghost btn-lg">
+              <span>No, Can't Make It</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: BUNGALOW SELECTION -->
+      <section class="step-card" data-step="2" id="screen-2" hidden aria-label="Select your bungalow">
+        <div class="step-head">
+          <span class="step-kicker">Step 1 • Location</span>
+          <h2 class="step-title">Select Your Bungalow</h2>
+          <p class="step-desc">Choose your block and tap your bungalow number.</p>
+        </div>
+
+        <div class="block-tabs" id="block-tabs" role="tablist" aria-label="Bungalow blocks"></div>
+
+        <div class="glass-panel bungalow-panel">
+          <div class="bungalow-grid" id="bungalow-grid" role="group" aria-label="Bungalow numbers"></div>
+          <p class="grid-legend">
+            <span class="legend-item"><i class="dot dot-available"></i> Available</span>
+            <span class="legend-item"><i class="dot dot-selected"></i> Selected</span>
+            <span class="legend-item"><i class="dot dot-done"></i> Responded</span>
+          </p>
+        </div>
+
+        <div class="selected-banner" id="bungalow-selected-banner" hidden>
+          <span>Selected:</span> <strong id="bungalow-selected-text">—</strong>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg btn-block" disabled>
+            <span>Continue</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: ADULTS & CHILDREN -->
+      <section class="step-card" data-step="3" id="screen-3" hidden aria-label="Guest count">
+        <div class="step-head">
+          <span class="step-kicker">Step 2 • <span id="badge-bungalow-s3">Bungalow —</span></span>
+          <h2 class="step-title">How Many Guests?</h2>
+          <p class="step-desc">Let us know how many adults and children are joining.</p>
+        </div>
+
+        <div class="counter-stack">
+          <div class="glass-panel counter-card">
+            <div class="counter-info">
+              <div class="counter-icon icon-adults" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="7" r="3.5"/>
+                  <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+                  <circle cx="17" cy="8.5" r="2.5"/>
+                  <path d="M16 14.3c2.8.5 5 2.9 5 5.7"/>
+                </svg>
+              </div>
+              <div>
+                <div class="counter-label">Adults</div>
+                <div class="counter-hint">Ages 13 &amp; above</div>
+              </div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-target="adults" data-delta="-1" aria-label="Decrease adults">−</button>
+              <output class="stepper-value" id="count-adults" aria-live="polite">1</output>
+              <button type="button" class="stepper-btn" data-target="adults" data-delta="1" aria-label="Increase adults">+</button>
+            </div>
+          </div>
+
+          <div class="glass-panel counter-card">
+            <div class="counter-info">
+              <div class="counter-icon icon-kids" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="3.5"/>
+                  <path d="M6.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/>
+                  <path d="M9.5 4.8L12 2l2.5 2.8"/>
+                </svg>
+              </div>
+              <div>
+                <div class="counter-label">Children</div>
+                <div class="counter-hint">Includes chocolates!</div>
+              </div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-target="children" data-delta="-1" aria-label="Decrease children">−</button>
+              <output class="stepper-value" id="count-children" aria-live="polite">0</output>
+              <button type="button" class="stepper-btn" data-target="children" data-delta="1" aria-label="Increase children">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="total-pill glass-panel">
+          <span>Total Guests Coming</span>
+          <strong id="count-total">1</strong>
+        </div>
+
+        <p class="inline-error" id="error-step3" role="alert" hidden>Please add at least 1 guest to continue.</p>
+
+        <div class="step-footer">
+          <button type="button" id="btn-step3-next" class="btn btn-primary btn-lg btn-block">
+            <span>Continue</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: VEG OR NON-VEG -->
+      <section class="step-card" data-step="4" id="screen-4" hidden aria-label="Food preference">
+        <div class="step-head">
+          <span class="step-kicker">Step 3 • Food Preference</span>
+          <h2 class="step-title">Veg or Non-Veg?</h2>
+          <p class="step-desc">Pick the food preference for <strong id="badge-guests-s4">1 guest</strong>.</p>
+        </div>
+
+        <div class="choice-stack" role="radiogroup" aria-label="Food preference">
+          <button type="button" class="choice-card choice-veg" data-food="Veg" role="radio" aria-checked="false">
+            <div class="choice-icon" aria-hidden="true">
+              <span class="fssai-dot fssai-veg"></span>
+            </div>
+            <div class="choice-text">
+              <div class="choice-title">Pure Veg</div>
+              <div class="choice-sub">Paneer roasted, Umbadiyu, Chinese &amp; more</div>
+            </div>
+            <span class="choice-check" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="choice-card choice-nonveg" data-food="Non-Veg" role="radio" aria-checked="false">
+            <div class="choice-icon" aria-hidden="true">
+              <span class="fssai-dot fssai-nonveg"></span>
+            </div>
+            <div class="choice-text">
+              <div class="choice-title">Non-Veg</div>
+              <div class="choice-sub">Chicken roasted + full festive spread</div>
+            </div>
+            <span class="choice-check" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="choice-card choice-both" data-food="Both" role="radio" aria-checked="false">
+            <div class="choice-icon icon-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15h16M6 15a6 6 0 0 1 12 0M12 6V4M9 18h6"/>
+              </svg>
+            </div>
+            <div class="choice-text">
+              <div class="choice-title">Both (Veg &amp; Non-Veg)</div>
+              <div class="choice-sub">Mixed preferences in our bungalow</div>
+            </div>
+            <span class="choice-check" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="split-panel glass-panel" id="food-split-panel" hidden>
+          <p class="split-title">Split count (total: <strong id="food-split-total">2</strong>)</p>
+          <div class="split-row">
+            <span>Veg Guests</span>
+            <div class="stepper stepper-sm">
+              <button type="button" class="stepper-btn" data-split="veg" data-delta="-1" aria-label="Decrease veg count">−</button>
+              <output class="stepper-value" id="count-veg">1</output>
+              <button type="button" class="stepper-btn" data-split="veg" data-delta="1" aria-label="Increase veg count">+</button>
+            </div>
+          </div>
+          <div class="split-row">
+            <span>Non-Veg Guests</span>
+            <div class="stepper stepper-sm">
+              <button type="button" class="stepper-btn" data-split="nonveg" data-delta="-1" aria-label="Decrease non-veg count">−</button>
+              <output class="stepper-value" id="count-nonveg">1</output>
+              <button type="button" class="stepper-btn" data-split="nonveg" data-delta="1" aria-label="Increase non-veg count">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" id="btn-step4-next" class="btn btn-primary btn-lg btn-block" disabled>
+            <span>Continue</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: HARD DRINK OR SOFT DRINK -->
+      <section class="step-card" data-step="5" id="screen-5" hidden aria-label="Drink preference">
+        <div class="step-head">
+          <span class="step-kicker">Step 4 • Beverages</span>
+          <h2 class="step-title">Hard Drink or Soft Drink?</h2>
+          <p class="step-desc">Help us chill just the right amount for everyone!</p>
+        </div>
+
+        <div class="choice-stack" role="radiogroup" aria-label="Drink preference">
+          <button type="button" class="choice-card choice-hard" data-drink="Hard Drink" role="radio" aria-checked="false">
+            <div class="choice-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 3h10l-1 14a4 4 0 0 1-8 0L7 3z"/>
+                <path d="M7.5 11h9"/>
+                <path d="M12 17v4M9 21h6"/>
+              </svg>
+            </div>
+            <div class="choice-text">
+              <div class="choice-title">Hard Drink</div>
+              <div class="choice-sub">Spirits &amp; celebration pours</div>
+            </div>
+            <span class="choice-check" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="choice-card choice-soft" data-drink="Soft Drink" role="radio" aria-checked="false">
+            <div class="choice-icon icon-mint" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 8h10l-1.2 12a2 2 0 0 1-2 1.8h-3.6a2 2 0 0 1-2-1.8L7 8z"/>
+                <path d="M12 8l2-5h3"/>
+                <path d="M9 13h6"/>
+              </svg>
+            </div>
+            <div class="choice-text">
+              <div class="choice-title">Soft Drink</div>
+              <div class="choice-sub">Thums Up, Sprite, Slice &amp; Maaza</div>
+            </div>
+            <span class="choice-check" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="choice-card choice-both" data-drink="Both" role="radio" aria-checked="false">
+            <div class="choice-icon icon-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3v7a3 3 0 0 0 6 0V3M9 13v8M16 4h3l-1 10a2 2 0 0 1-4 0l2-10z"/>
+              </svg>
+            </div>
+            <div class="choice-text">
+              <div class="choice-title">Both (Hard &amp; Soft)</div>
+              <div class="choice-sub">A mix for adults &amp; soft drinks for kids/guests</div>
+            </div>
+            <span class="choice-check" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="split-panel glass-panel" id="drink-split-panel" hidden>
+          <p class="split-title">Split count (total: <strong id="drink-split-total">2</strong>)</p>
+          <div class="split-row">
+            <span>Hard Drink</span>
+            <div class="stepper stepper-sm">
+              <button type="button" class="stepper-btn" data-split="hard" data-delta="-1" aria-label="Decrease hard drink count">−</button>
+              <output class="stepper-value" id="count-hard">1</output>
+              <button type="button" class="stepper-btn" data-split="hard" data-delta="1" aria-label="Increase hard drink count">+</button>
+            </div>
+          </div>
+          <div class="split-row">
+            <span>Soft Drink</span>
+            <div class="stepper stepper-sm">
+              <button type="button" class="stepper-btn" data-split="soft" data-delta="-1" aria-label="Decrease soft drink count">−</button>
+              <output class="stepper-value" id="count-soft">1</output>
+              <button type="button" class="stepper-btn" data-split="soft" data-delta="1" aria-label="Increase soft drink count">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" id="btn-step5-next" class="btn btn-primary btn-lg btn-block" disabled>
+            <span>See Christmas Menu</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: MENU & GIFT BOX SUGGESTION -->
+      <section class="step-card" data-step="6" id="screen-6" hidden aria-label="Christmas menu and suggestion gift box">
+        <div class="step-head">
+          <span class="step-kicker">Step 5 • Final Step</span>
+          <h2 class="step-title">Christmas Menu</h2>
+          <p class="step-desc">Everything waiting for you on party night!</p>
+        </div>
+
+        <div class="menu-container" id="menu-container"></div>
+
+        <!-- Animated Gift Box containing the Suggestion Box -->
+        <div class="gift-section glass-panel" id="gift-section">
+          <div class="gift-stage" id="gift-stage">
+            <div class="gift-glow" aria-hidden="true"></div>
+            <div class="gift-sparkles" id="gift-sparkles" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <button type="button" class="gift-box" id="gift-box-btn" aria-expanded="false" aria-controls="suggestion-card">
+              <div class="gift-lid">
+                <div class="gift-bow">
+                  <span class="bow-loop bow-left"></span>
+                  <span class="bow-loop bow-right"></span>
+                  <span class="bow-knot"></span>
+                </div>
+                <div class="lid-band"></div>
+                <div class="lid-ribbon"></div>
+              </div>
+              <div class="gift-body">
+                <div class="body-ribbon-v"></div>
+                <div class="body-ribbon-h"></div>
+                <span class="gift-tag">For Suggestions</span>
+              </div>
+            </button>
+          </div>
+
+          <p class="gift-prompt" id="gift-prompt">Tap the Gift Box to drop a suggestion!</p>
+
+          <div class="suggestion-card" id="suggestion-card" hidden>
+            <label for="suggestion-input" class="suggestion-label">
+              <span>Inside the Gift Box — Any Suggestions?</span>
+              <small>Optional (music, food, games, or notes)</small>
+            </label>
+            <textarea
+              id="suggestion-input"
+              rows="3"
+              maxlength="400"
+              placeholder="Write your Christmas party suggestion here..."
+            ></textarea>
+            <div class="suggestion-meta">
+              <span id="char-count">0 / 400</span>
+              <button type="button" class="text-btn" id="btn-close-gift">Close Box</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="inline-error" id="error-step6" role="alert" hidden></p>
+
+        <div class="step-footer">
+          <button type="button" id="btn-submit" class="btn btn-gold btn-xl btn-block">
+            <span class="btn-label">Confirm My RSVP</span>
+            <span class="spinner" aria-hidden="true" hidden></span>
+          </button>
+          <p class="submit-summary" id="submit-summary"></p>
+        </div>
+      </section>
+
+      <!-- LOCKED THANK YOU (IF "NO") -->
+      <section class="step-card" data-step="declined" id="screen-declined" hidden aria-label="Thank you response">
+        <div class="glass-panel result-panel">
+          <div class="result-icon icon-snowflake" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <path d="M32 8v48M8 32h48M15 15l34 34M49 15L15 49"/>
+              <path d="M26 14l6 6 6-6M26 50l6-6 6 6M14 26l6 6-6 6M50 26l-6 6 6 6"/>
+            </svg>
+          </div>
+          <p class="script-greeting small-script">Thank You</p>
+          <h2 class="result-title">We'll Miss You!</h2>
+          <p class="result-text">
+            Thank you for letting us know. Your response has been recorded and you won't need to fill the form again.
+          </p>
+          <div class="result-divider"></div>
+          <p class="result-wish">Wishing you and your family a joyful, warm, and Merry Christmas!</p>
+          <div class="lock-note">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span>Response locked on this device</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONFIRMED TICKET (AFTER "YES" SUBMIT) -->
+      <section class="step-card" data-step="confirmed" id="screen-confirmed" hidden aria-label="RSVP confirmed">
+        <div class="ticket-card">
+          <div class="ticket-top">
+            <p class="script-greeting small-script">See You There!</p>
+            <h2 class="ticket-title">RSVP Confirmed</h2>
+            <p class="ticket-sub" id="ticket-event-info">25 December 2026 • 7:30 PM Onwards</p>
+          </div>
+
+          <div class="ticket-notch" aria-hidden="true"></div>
+
+          <div class="ticket-body" id="ticket-details"></div>
+
+          <div class="ticket-footer">
+            <span class="sync-badge" id="sync-badge">Saved</span>
+            <p class="ticket-wish">Merry Christmas &amp; Happy New Year!</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="app-footer">
+      <span>Christmas Party 2026</span>
+      <span aria-hidden="true">•</span>
+      <a href="admin.html" class="organizer-link">Organizer Excel Panel</a>
+    </footer>
+  </div>
+
+  <!-- Confirmation Dialog for "No" (prevents accidental permanent lockout) -->
+  <dialog id="dialog-confirm-no" class="festive-dialog" aria-labelledby="dialog-no-title">
+    <h3 id="dialog-no-title">Can't make it to the party?</h3>
+    <p>Once you confirm <strong>No</strong>, your response is locked and you won't be able to enter the form again from this device.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="btn-cancel-no">Go Back</button>
+      <button type="button" class="btn btn-danger" id="btn-confirm-no">Yes, Confirm No</button>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
