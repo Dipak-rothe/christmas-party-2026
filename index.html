@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <!-- Ambient falling snow + celebratory confetti canvas -->
@@ -115,9 +115,9 @@
       <!-- SCREEN 2: BUNGALOW SELECTION -->
       <section class="step-card" data-step="2" id="screen-2" hidden aria-label="Select your bungalow">
         <div class="step-head">
-          <span class="step-kicker">Step 1 • Location</span>
+          <span class="step-kicker" id="step2-kicker">Step 1 • Location</span>
           <h2 class="step-title">Select Your Bungalow</h2>
-          <p class="step-desc">Choose your block and tap your bungalow number.</p>
+          <p class="step-desc" id="step2-desc">Choose your block and tap your bungalow number.</p>
         </div>
 
         <div class="block-tabs" id="block-tabs" role="tablist" aria-label="Bungalow blocks"></div>
@@ -127,7 +127,8 @@
           <p class="grid-legend">
             <span class="legend-item"><i class="dot dot-available"></i> Available</span>
             <span class="legend-item"><i class="dot dot-selected"></i> Selected</span>
-            <span class="legend-item"><i class="dot dot-done"></i> Responded</span>
+            <span class="legend-item"><i class="dot dot-filled"></i> Filled</span>
+            <span class="legend-item"><i class="dot dot-no"></i> Not Coming</span>
           </p>
         </div>
 
@@ -137,7 +138,7 @@
 
         <div class="step-footer">
           <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg btn-block" disabled>
-            <span>Continue</span>
+            <span id="btn-step2-label">Continue</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6"/>
             </svg>
@@ -451,7 +452,7 @@
           </div>
           <p class="script-greeting small-script">Thank You</p>
           <h2 class="result-title">We'll Miss You!</h2>
-          <p class="result-text">
+          <p class="result-text" id="declined-text">
             Thank you for letting us know. Your response has been recorded and you won't need to fill the form again.
           </p>
           <div class="result-divider"></div>
@@ -498,14 +499,14 @@
   <!-- Confirmation Dialog for "No" (prevents accidental permanent lockout) -->
   <dialog id="dialog-confirm-no" class="festive-dialog" aria-labelledby="dialog-no-title">
     <h3 id="dialog-no-title">Can't make it to the party?</h3>
-    <p>Once you confirm <strong>No</strong>, your response is locked and you won't be able to enter the form again from this device.</p>
+    <p id="dialog-no-body">Once you confirm <strong>No</strong>, your bungalow will be marked <strong>Not Coming</strong> in red and you won't be able to enter the form again from this device.</p>
     <div class="dialog-actions">
       <button type="button" class="btn btn-ghost" id="btn-cancel-no">Go Back</button>
       <button type="button" class="btn btn-danger" id="btn-confirm-no">Yes, Confirm No</button>
     </div>
   </dialog>
 
-  <script src="config.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="config.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
