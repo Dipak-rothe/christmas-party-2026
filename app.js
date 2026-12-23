@@ -245,7 +245,88 @@
     });
   }
 
+  let activePopEl = null;
+  let activePopTimer = null;
+
+  function dismissBungalowPop() {
+    if (activePopTimer) {
+      clearTimeout(activePopTimer);
+      activePopTimer = null;
+    }
+    if (activePopEl) {
+      activePopEl.remove();
+      activePopEl = null;
+    }
+  }
+
+  function showBungalowPop(btn, code, status) {
+    dismissBungalowPop();
+
+    // Gentle jingle shake on the tapped bungalow button
+    btn.classList.remove("jingle-shake");
+    void btn.offsetWidth;
+    btn.classList.add("jingle-shake");
+
+    const isDeclined = status === "No";
+    const pop = document.createElement("div");
+    pop.className = "bungalow-pop" + (isDeclined ? " is-declined" : "");
+    pop.setAttribute("role", "status");
+    pop.setAttribute("aria-live", "polite");
+
+    const iconSvg = isDeclined
+      ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M12 2v2"/></svg>';
+
+    const titleText = isDeclined
+      ? "Bungalow " + code + " • Not Coming"
+      : "Bungalow " + code + " • Already Filled";
+    const bodyText = isDeclined
+      ? "Already marked not coming by your family member."
+      : "Already filled out by your family member!";
+
+    pop.innerHTML =
+      '<div class="pop-sparkles" aria-hidden="true"><i>✦</i><i>❄</i><i>★</i><i>✦</i></div>' +
+      '<div class="pop-badge-icon" aria-hidden="true">' + iconSvg + "</div>" +
+      '<div class="pop-copy"><strong>' + escapeHtml(titleText) + "</strong><span>" + escapeHtml(bodyText) + "</span></div>";
+
+    document.body.appendChild(pop);
+
+    // Position anchored to the tapped bungalow button, clamped within viewport
+    const btnRect = btn.getBoundingClientRect();
+    const popRect = pop.getBoundingClientRect();
+    const margin = 12;
+    const btnCenterX = btnRect.left + btnRect.width / 2;
+
+    let left = btnCenterX - popRect.width / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - popRect.width - margin, left));
+
+    let top = btnRect.top - popRect.height - 12;
+    let placedBelow = false;
+    if (top < 46) {
+      top = btnRect.bottom + 12;
+      placedBelow = true;
+    }
+
+    const arrowX = Math.max(18, Math.min(popRect.width - 18, btnCenterX - left));
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+    pop.style.setProperty("--arrow-x", arrowX + "px");
+    if (placedBelow) pop.classList.add("below");
+
+    activePopEl = pop;
+    activePopTimer = setTimeout(() => {
+      if (!activePopEl) return;
+      const el = activePopEl;
+      el.classList.add("fade-away");
+      setTimeout(() => {
+        if (activePopEl === el) activePopEl = null;
+        el.remove();
+      }, 360);
+    }, 3100);
+  }
+
   function renderBungalowGrid() {
+    dismissBungalowPop();
     const group = CFG.bungalowGroups.find((g) => g.id === state.activeBlock) || CFG.bungalowGroups[0];
     const grid = $("#bungalow-grid");
     grid.innerHTML = "";
@@ -264,20 +345,29 @@
         (isSelected ? " selected" : "") +
         (isFilled ? " taken-yes" : "") +
         (isDeclined ? " taken-no" : "");
-      btn.disabled = isTaken;
+
+      if (isTaken) {
+        // Use aria-disabled instead of native disabled so taps can show the festive pop-out message
+        btn.setAttribute("aria-disabled", "true");
+      }
 
       if (isFilled) {
         btn.innerHTML = "<span>" + code + "</span><small>Filled</small>";
-        btn.title = code + " has already submitted an RSVP";
+        btn.setAttribute("aria-label", code + ", already filled out by your family member");
       } else if (isDeclined) {
         btn.innerHTML = "<span>" + code + "</span><small>Not Coming</small>";
-        btn.title = code + " is not coming";
+        btn.setAttribute("aria-label", code + ", marked not coming by your family member");
       } else {
         btn.innerHTML = "<span>" + code + "</span>";
       }
 
       btn.setAttribute("aria-pressed", String(isSelected));
       btn.addEventListener("click", () => {
+        if (isTaken) {
+          showBungalowPop(btn, code, unitStatus);
+          return;
+        }
+        dismissBungalowPop();
         state.bungalow = code;
         $("#bungalow-selected-text").textContent = code;
         $("#bungalow-selected-banner").hidden = false;
@@ -474,10 +564,14 @@
 
     // Back button
     $("#btn-back").addEventListener("click", () => {
+      dismissBungalowPop();
       if (state.step > 1 && state.step <= 6) {
         showStep(state.step - 1, "backward");
       }
     });
+
+    // Dismiss pop-out bubble on scroll
+    window.addEventListener("scroll", dismissBungalowPop, { passive: true });
 
     // Screen 1: Yes / No (both go to Screen 2 to pick bungalow first)
     $("#btn-rsvp-yes").addEventListener("click", () => {
