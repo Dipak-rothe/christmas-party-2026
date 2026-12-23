@@ -594,24 +594,44 @@ body {
 }
 
 .bungalow-btn:disabled {
-  opacity: 0.48;
   cursor: not-allowed;
-  background: rgba(42, 182, 115, 0.12);
-  border-color: rgba(42, 182, 115, 0.3);
 }
 
-.bungalow-btn small {
-  font-size: 0.62rem;
+.bungalow-btn.taken-yes:disabled {
+  opacity: 0.72;
+  background: rgba(148, 163, 160, 0.2);
+  border-color: rgba(148, 163, 160, 0.42);
+  color: #a6b2af;
+}
+
+.bungalow-btn.taken-yes small {
+  font-size: 0.6rem;
   font-weight: 700;
-  color: var(--veg-green);
+  color: #b7c2bf;
+}
+
+.bungalow-btn.taken-no:disabled {
+  opacity: 0.92;
+  background: rgba(196, 40, 59, 0.34);
+  border-color: #f05466;
+  color: #ffd6db;
+  box-shadow: 0 0 12px rgba(224, 60, 78, 0.22);
+}
+
+.bungalow-btn.taken-no small {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #ff99a5;
 }
 
 .grid-legend {
   display: flex;
   justify-content: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   margin: 14px 0 2px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--muted);
 }
 
@@ -619,7 +639,8 @@ body {
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .dot-available { background: rgba(255, 250, 240, 0.18); border: 1px solid rgba(255, 250, 240, 0.4); }
 .dot-selected { background: var(--gold); }
-.dot-done { background: var(--veg-green); }
+.dot-filled { background: #7f8d8a; border: 1px solid #a6b2af; }
+.dot-no { background: #e03c4e; border: 1px solid #ff8c99; }
 
 .selected-banner {
   margin-top: 12px;
