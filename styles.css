@@ -593,15 +593,16 @@ body {
   box-shadow: 0 6px 20px rgba(245, 200, 107, 0.42);
 }
 
-.bungalow-btn:disabled {
-  cursor: not-allowed;
-}
-
-.bungalow-btn.taken-yes:disabled {
-  opacity: 0.72;
+.bungalow-btn.taken-yes {
+  cursor: pointer;
+  opacity: 0.78;
   background: rgba(148, 163, 160, 0.2);
   border-color: rgba(148, 163, 160, 0.42);
   color: #a6b2af;
+}
+
+.bungalow-btn.taken-yes:hover {
+  border-color: rgba(245, 200, 107, 0.55);
 }
 
 .bungalow-btn.taken-yes small {
@@ -610,8 +611,9 @@ body {
   color: #b7c2bf;
 }
 
-.bungalow-btn.taken-no:disabled {
-  opacity: 0.92;
+.bungalow-btn.taken-no {
+  cursor: pointer;
+  opacity: 0.94;
   background: rgba(196, 40, 59, 0.34);
   border-color: #f05466;
   color: #ffd6db;
@@ -623,6 +625,183 @@ body {
   font-weight: 800;
   letter-spacing: 0.01em;
   color: #ff99a5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bungalow-btn.jingle-shake {
+    animation: jingleShake 0.48s var(--ease-out);
+  }
+}
+
+@keyframes jingleShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-3px) rotate(-5deg); }
+  40% { transform: translateX(3px) rotate(5deg); }
+  60% { transform: translateX(-2px) rotate(-3deg); }
+  80% { transform: translateX(2px) rotate(2deg); }
+}
+
+/* Festive mini pop-out bubble from taken bungalow */
+.bungalow-pop {
+  position: fixed;
+  z-index: 60;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 24px));
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #164439 0%, #0d2a23 100%);
+  border: 1.5px solid var(--gold);
+  color: var(--ivory);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 18px rgba(245, 200, 107, 0.28);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+  transform-origin: var(--arrow-x, 50%) bottom;
+}
+
+.bungalow-pop.is-declined {
+  background: linear-gradient(150deg, #5d1824 0%, #3a0f17 100%);
+  border-color: #ff7f8e;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 18px rgba(240, 84, 102, 0.3);
+}
+
+.bungalow-pop.below {
+  transform-origin: var(--arrow-x, 50%) top;
+}
+
+.bungalow-pop::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #0f3028;
+  border-right: 1.5px solid var(--gold);
+  border-bottom: 1.5px solid var(--gold);
+}
+
+.bungalow-pop.is-declined::after {
+  background: #401019;
+  border-color: #ff7f8e;
+}
+
+.bungalow-pop.below::after {
+  bottom: auto;
+  top: -7px;
+  transform: translateX(-50%) rotate(-135deg);
+}
+
+.pop-badge-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 200, 107, 0.18);
+  color: var(--gold);
+}
+
+.bungalow-pop.is-declined .pop-badge-icon {
+  background: rgba(255, 127, 142, 0.2);
+  color: #ffb0ba;
+}
+
+.pop-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+  line-height: 1.28;
+}
+
+.pop-copy strong {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.bungalow-pop.is-declined .pop-copy strong {
+  color: #ff9aa6;
+}
+
+.pop-copy span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ivory);
+}
+
+.pop-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.pop-sparkles i {
+  position: absolute;
+  font-style: normal;
+  font-size: 0.75rem;
+  color: #ffe38f;
+  opacity: 0;
+  left: 50%;
+  top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bungalow-pop {
+    animation: popOutUp 0.42s var(--ease-spring) both;
+  }
+  .bungalow-pop.below {
+    animation: popOutDown 0.42s var(--ease-spring) both;
+  }
+  .bungalow-pop.fade-away {
+    animation: popFadeOut 0.35s ease-in forwards;
+  }
+  .bungalow-pop .pop-badge-icon {
+    animation: bellSwing 0.65s ease-in-out 0.1s;
+  }
+  .bungalow-pop .pop-sparkles i {
+    animation: xmasBurst 0.9s ease-out forwards;
+  }
+  .bungalow-pop .pop-sparkles i:nth-child(1) { --px: -48px; --py: -24px; animation-delay: 0.04s; color: #ffe48f; }
+  .bungalow-pop .pop-sparkles i:nth-child(2) { --px: -18px; --py: -34px; animation-delay: 0.08s; color: #fff6d2; }
+  .bungalow-pop .pop-sparkles i:nth-child(3) { --px: 18px; --py: -36px; animation-delay: 0.06s; color: #ff8e9b; }
+  .bungalow-pop .pop-sparkles i:nth-child(4) { --px: 52px; --py: -22px; animation-delay: 0.1s; color: #7bf0b1; }
+}
+
+@keyframes popOutUp {
+  0% { opacity: 0; transform: translateY(14px) scale(0.55); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes popOutDown {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.55); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes popFadeOut {
+  to { opacity: 0; transform: translateY(-8px) scale(0.92); }
+}
+
+@keyframes bellSwing {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-18deg); }
+  45% { transform: rotate(15deg); }
+  70% { transform: rotate(-8deg); }
+  85% { transform: rotate(5deg); }
+}
+
+@keyframes xmasBurst {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.3); }
+  30% { opacity: 1; transform: translate(calc(var(--px) * 0.65), calc(var(--py) * 0.65)) scale(1.15); }
+  100% { opacity: 0; transform: translate(var(--px), var(--py)) scale(0.45) rotate(25deg); }
 }
 
 .grid-legend {
