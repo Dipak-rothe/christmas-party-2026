@@ -19,7 +19,7 @@ window.PARTY_CONFIG = {
 
   // Paste your deployed Google Apps Script Web App URL here:
   // Example: "https://script.google.com/macros/s/AKfycb.../exec"
-  CLOUD_WEBHOOK_URL: "",
+  CLOUD_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbxZIaHDSpaB7IWqRMn8FKglu0Aqb9_v2k6rO5s7nTjiXbeeTuoPapBJmUriQ-ZrRnOV/exec",
 
   // PIN required to open the Organizer Dashboard (admin.html)
   ADMIN_PIN: "2512",
