@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#081c19">
+  <title>Organizer Excel Panel — Christmas Party 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 760px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .admin-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.55rem;
+      margin: 0;
+    }
+
+    .admin-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+
+    .pin-gate {
+      max-width: 380px;
+      margin: 56px auto 0;
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .pin-input {
+      width: 100%;
+      min-height: 52px;
+      margin: 14px 0 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-align: center;
+    }
+
+    .pin-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+    }
+
+    .cloud-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      background: var(--gold);
+    }
+
+    .cloud-dot.live { background: var(--veg-green); box-shadow: 0 0 10px var(--veg-green); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      padding: 14px 12px;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .kpi-lbl {
+      font-size: 0.72rem;
+      color: var(--mist);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .kpi-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .action-bar .btn {
+      flex: 1 1 160px;
+      min-height: 48px;
+      font-size: 0.9rem;
+      padding: 0 16px;
+    }
+
+    .section-card {
+      padding: 16px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+
+    .section-card h2 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.18rem;
+      margin: 0 0 12px;
+      color: var(--gold);
+    }
+
+    .block-map {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .block-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .block-row-label {
+      width: 30px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .unit-pill {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 250, 240, 0.07);
+      border: 1px solid rgba(255, 250, 240, 0.14);
+      color: var(--muted);
+    }
+
+    .unit-pill.yes {
+      background: rgba(42, 182, 115, 0.22);
+      border-color: var(--veg-green);
+      color: #a3f7cd;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 250, 240, 0.1);
+    }
+
+    th {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-yes { color: #7ef2b6; font-weight: 700; }
+    .tag-no { color: #ff94a0; font-weight: 700; }
+
+    .suggestion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .suggestion-entry {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 250, 240, 0.06);
+      border-left: 3px solid var(--gold);
+      font-size: 0.86rem;
+    }
+
+    .suggestion-entry strong { color: var(--gold); margin-right: 6px; }
+    .empty-msg { color: var(--muted); font-size: 0.86rem; margin: 0; }
+
+    .tools-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .tools-row .btn { min-height: 40px; font-size: 0.8rem; padding: 0 14px; }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="admin-header">
+      <div>
+        <h1 class="admin-title">Organizer Excel Panel</h1>
+        <p class="admin-sub">Christmas Party 2026 • Cloud Sheet &amp; Live Counts</p>
+      </div>
+      <a href="index.html" class="btn btn-ghost" style="min-height:40px;font-size:0.84rem;padding:0 16px;">← Guest View</a>
+    </header>
+
+    <!-- PIN Gate -->
+    <section id="pin-gate" class="glass-panel pin-gate">
+      <h2 style="font-family:'Playfair Display',Georgia,serif;margin:0 0 6px;">Organizer Access</h2>
+      <p style="margin:0;font-size:0.86rem;color:var(--mist);">Enter the organizer PIN to view live RSVPs and export Excel.</p>
+      <form id="pin-form">
+        <input id="pin-input" class="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" aria-label="Organizer PIN">
+        <button type="submit" class="btn btn-gold btn-block" style="min-height:48px;">Unlock Dashboard</button>
+        <p id="pin-error" class="inline-error" hidden>Incorrect PIN. Default is 2512 (change in config.js).</p>
+      </form>
+    </section>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard" hidden>
+      <div class="glass-panel status-strip">
+        <div>
+          <span class="cloud-dot" id="cloud-dot"></span>
+          <strong id="cloud-status-text">Local Preview Mode</strong>
+        </div>
+        <button type="button" id="btn-refresh" class="text-btn">Refresh Data</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="glass-panel kpi-card">
+          <div class="kpi-val" id="kpi-yes">0</div>
+          <div class="kpi-lbl">Bungalows Yes</div>
+          <div class="kpi-sub" id="kpi-of-total">of 35 total</div>
+        </div>
+        <div class="glass-panel kpi-card">
+          <div class="kpi-val" id="kpi-guests">0</div>
+          <div class="kpi-lbl">Total Guests</div>
+          <div class="kpi-sub" id="kpi-split-ac">0 Adults • 0 Kids</div>
+        </div>
+        <div class="glass-panel kpi-card">
+          <div class="kpi-val" id="kpi-veg">0 / 0</div>
+          <div class="kpi-lbl">Veg / Non-Veg</div>
+          <div class="kpi-sub">Guest count split</div>
+        </div>
+        <div class="glass-panel kpi-card">
+          <div class="kpi-val" id="kpi-drink">0 / 0</div>
+          <div class="kpi-lbl">Hard / Soft</div>
+          <div class="kpi-sub" id="kpi-declined">0 declined</div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="btn-export-xlsx" class="btn btn-gold">Download Excel (.xlsx)</button>
+        <button type="button" id="btn-export-csv" class="btn btn-ghost">Download CSV</button>
+      </div>
+
+      <section class="glass-panel section-card">
+        <h2>Bungalow Status Map (A1–E7)</h2>
+        <div class="block-map" id="block-map"></div>
+      </section>
+
+      <section class="glass-panel section-card">
+        <h2>Gift Box Suggestions</h2>
+        <div class="suggestion-list" id="suggestion-list">
+          <p class="empty-msg">No suggestions yet.</p>
+        </div>
+      </section>
+
+      <section class="glass-panel section-card">
+        <h2>All RSVP Responses</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Bungalow</th>
+                <th>Adults</th>
+                <th>Kids</th>
+                <th>Total</th>
+                <th>Food</th>
+                <th>Drinks</th>
+                <th>Suggestion</th>
+              </tr>
+            </thead>
+            <tbody id="rsvp-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="glass-panel section-card">
+        <h2>Testing &amp; Device Controls</h2>
+        <p class="empty-msg" style="margin-bottom:8px;">
+          Use these only on your own device while testing. Connected cloud Google Sheet data is never cleared from here.
+        </p>
+        <div class="tools-row">
+          <button type="button" id="btn-unlock-device" class="btn btn-ghost">Unlock This Browser (Test Again)</button>
+          <button type="button" id="btn-clear-local" class="btn btn-ghost">Clear Local Cache</button>
+        </div>
+        <p id="tool-feedback" style="font-size:0.8rem;color:var(--gold);margin:10px 0 0;" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <!-- SheetJS for real multi-sheet .xlsx Excel downloads -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
