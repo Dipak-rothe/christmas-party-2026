@@ -110,7 +110,11 @@
 
     if (isCloudConfigured()) {
       try {
-        const res = await fetch(CFG.CLOUD_WEBHOOK_URL, { method: "GET" });
+        const sep = CFG.CLOUD_WEBHOOK_URL.includes("?") ? "&" : "?";
+        const res = await fetch(CFG.CLOUD_WEBHOOK_URL + sep + "t=" + Date.now(), {
+          method: "GET",
+          cache: "no-store"
+        });
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.records)) {
           data.records.forEach((r) => {
