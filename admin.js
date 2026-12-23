@@ -89,7 +89,10 @@
     const bungalowsYes = new Set(
       yesRows.map((r) => String(r.bungalow || "").toUpperCase()).filter((b) => b && b !== "-")
     );
-    return { yesRows, noRows, adults, kids, totalGuests, veg, nonVeg, hard, soft, bungalowsYes };
+    const bungalowsNo = new Set(
+      noRows.map((r) => String(r.bungalow || "").toUpperCase()).filter((b) => b && b !== "-" && !bungalowsYes.has(b))
+    );
+    return { yesRows, noRows, adults, kids, totalGuests, veg, nonVeg, hard, soft, bungalowsYes, bungalowsNo };
   }
 
   function renderDashboard() {
@@ -113,8 +116,10 @@
       let html = '<span class="block-row-label">' + group.id + "</span>";
       for (let i = group.start; i <= group.end; i++) {
         const code = group.prefix + i;
-        const confirmed = st.bungalowsYes.has(code);
-        html += '<span class="unit-pill' + (confirmed ? " yes" : "") + '">' + code + "</span>";
+        const cls = st.bungalowsYes.has(code)
+          ? " yes"
+          : (st.bungalowsNo.has(code) ? " no" : "");
+        html += '<span class="unit-pill' + cls + '">' + code + "</span>";
       }
       row.innerHTML = html;
       map.appendChild(row);
