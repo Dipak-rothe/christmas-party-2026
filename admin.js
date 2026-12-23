@@ -51,7 +51,11 @@
 
     statusText.textContent = "Syncing from Cloud Sheet...";
     try {
-      const res = await fetch(CFG.CLOUD_WEBHOOK_URL, { method: "GET" });
+      const sep = CFG.CLOUD_WEBHOOK_URL.includes("?") ? "&" : "?";
+      const res = await fetch(CFG.CLOUD_WEBHOOK_URL + sep + "t=" + Date.now(), {
+        method: "GET",
+        cache: "no-store"
+      });
       const data = await res.json();
       if (data && data.ok && Array.isArray(data.records)) {
         // Merge cloud records with any unsynced local ones by ID
