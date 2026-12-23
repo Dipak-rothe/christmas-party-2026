@@ -89,9 +89,9 @@ function doPost(e) {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
     const data = JSON.parse(raw);
 
-    // Optional duplicate check for attending bungalows
+    // Prevent duplicate responses for the same bungalow (both Yes and No)
     const bungalow = String(data.bungalow || "").toUpperCase().trim();
-    if (data.attending === "Yes" && bungalow) {
+    if (bungalow && bungalow !== "-") {
       const lastRow = sheet.getLastRow();
       if (lastRow > 1) {
         const existing = sheet.getRange(2, 4, lastRow - 1, 1).getValues();
@@ -100,7 +100,7 @@ function doPost(e) {
             return jsonOutput({
               ok: false,
               duplicate: true,
-              message: "Bungalow " + bungalow + " has already submitted an RSVP."
+              message: "Bungalow " + bungalow + " has already submitted a response."
             });
           }
         }
