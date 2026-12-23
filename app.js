@@ -11,6 +11,7 @@
 
   const state = {
     step: 1,
+    attending: "Yes",
     activeBlock: "A",
     bungalow: "",
     adults: 1,
@@ -23,7 +24,7 @@
     softDrinkCount: 0,
     suggestion: "",
     giftOpened: false,
-    takenBungalows: new Set(),
+    bungalowStatus: new Map(),
     submitting: false
   };
 
@@ -100,12 +101,19 @@
   }
 
   // --- Cloud Database Sync (Google Apps Script -> Excel / Sheet) ---
+  function recordBungalowStatus(map, code, attending) {
+    const clean = String(code || "").toUpperCase().trim();
+    if (!clean || clean === "-") return;
+    const prev = map.get(clean);
+    if (attending === "Yes" || !prev) {
+      map.set(clean, attending === "Yes" ? "Yes" : "No");
+    }
+  }
+
   async function loadTakenBungalows() {
-    const taken = new Set();
+    const statusMap = new Map();
     getLocalRecords().forEach((r) => {
-      if (r.attending === "Yes" && r.bungalow && r.bungalow !== "-") {
-        taken.add(String(r.bungalow).toUpperCase());
-      }
+      recordBungalowStatus(statusMap, r.bungalow, r.attending);
     });
 
     if (isCloudConfigured()) {
@@ -118,9 +126,7 @@
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.records)) {
           data.records.forEach((r) => {
-            if (r.attending === "Yes" && r.bungalow && r.bungalow !== "-") {
-              taken.add(String(r.bungalow).toUpperCase());
-            }
+            recordBungalowStatus(statusMap, r.bungalow, r.attending);
           });
         }
       } catch {
@@ -128,7 +134,10 @@
       }
     }
 
-    state.takenBungalows = taken;
+    state.bungalowStatus = statusMap;
+    if (state.bungalow && state.bungalowStatus.has(state.bungalow)) {
+      state.bungalow = "";
+    }
     if (state.step === 2) renderBungalowGrid();
   }
 
@@ -171,10 +180,11 @@
     });
 
     const isFormStep = typeof targetStep === "number" && targetStep >= 2 && targetStep <= 6;
+    const isDeclineStep = state.attending === "No" && targetStep === 2;
     $("#btn-back").hidden = !isFormStep;
-    $("#step-indicator").hidden = !isFormStep;
+    $("#step-indicator").hidden = !isFormStep || isDeclineStep;
 
-    if (isFormStep) {
+    if (isFormStep && !isDeclineStep) {
       const displayNum = targetStep - 1;
       $("#step-label").textContent = "Step " + displayNum + " of 5";
       $$(".bauble").forEach((b) => {
@@ -185,6 +195,15 @@
     }
 
     if (targetStep === 2) {
+      if (state.attending === "No") {
+        $("#step2-kicker").textContent = "Can't Make It • Location";
+        $("#step2-desc").textContent = "Select your bungalow so everyone knows you won't be attending.";
+        $("#btn-step2-label").textContent = "Confirm Not Coming";
+      } else {
+        $("#step2-kicker").textContent = "Step 1 • Location";
+        $("#step2-desc").textContent = "Choose your block and tap your bungalow number.";
+        $("#btn-step2-label").textContent = "Continue";
+      }
       renderBlockTabs();
       renderBungalowGrid();
     } else if (targetStep === 3) {
@@ -233,16 +252,30 @@
 
     for (let i = group.start; i <= group.end; i++) {
       const code = group.prefix + i;
-      const isTaken = state.takenBungalows.has(code);
-      const isSelected = state.bungalow === code;
+      const unitStatus = state.bungalowStatus.get(code) || "";
+      const isFilled = unitStatus === "Yes";
+      const isDeclined = unitStatus === "No";
+      const isTaken = isFilled || isDeclined;
+      const isSelected = !isTaken && state.bungalow === code;
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "bungalow-btn" + (isSelected ? " selected" : "");
+      btn.className = "bungalow-btn" +
+        (isSelected ? " selected" : "") +
+        (isFilled ? " taken-yes" : "") +
+        (isDeclined ? " taken-no" : "");
       btn.disabled = isTaken;
-      btn.innerHTML = isTaken
-        ? "<span>" + code + "</span><small>Done</small>"
-        : "<span>" + code + "</span>";
+
+      if (isFilled) {
+        btn.innerHTML = "<span>" + code + "</span><small>Filled</small>";
+        btn.title = code + " has already submitted an RSVP";
+      } else if (isDeclined) {
+        btn.innerHTML = "<span>" + code + "</span><small>Not Coming</small>";
+        btn.title = code + " is not coming";
+      } else {
+        btn.innerHTML = "<span>" + code + "</span>";
+      }
+
       btn.setAttribute("aria-pressed", String(isSelected));
       btn.addEventListener("click", () => {
         state.bungalow = code;
@@ -254,10 +287,13 @@
       grid.appendChild(btn);
     }
 
-    if (state.bungalow) {
+    if (state.bungalow && !state.bungalowStatus.has(state.bungalow)) {
       $("#bungalow-selected-text").textContent = state.bungalow;
       $("#bungalow-selected-banner").hidden = false;
-      $("#btn-step2-next").disabled = state.takenBungalows.has(state.bungalow);
+      $("#btn-step2-next").disabled = false;
+    } else {
+      $("#bungalow-selected-banner").hidden = true;
+      $("#btn-step2-next").disabled = true;
     }
   }
 
@@ -443,18 +479,18 @@
       }
     });
 
-    // Screen 1: Yes / No
+    // Screen 1: Yes / No (both go to Screen 2 to pick bungalow first)
     $("#btn-rsvp-yes").addEventListener("click", () => {
+      state.attending = "Yes";
+      state.bungalow = "";
       showStep(2, "forward");
     });
 
     const dialogNo = $("#dialog-confirm-no");
     $("#btn-rsvp-no").addEventListener("click", () => {
-      if (typeof dialogNo.showModal === "function") {
-        dialogNo.showModal();
-      } else {
-        handleDeclineConfirmed();
-      }
+      state.attending = "No";
+      state.bungalow = "";
+      showStep(2, "forward");
     });
     $("#btn-cancel-no").addEventListener("click", () => dialogNo.close());
     $("#btn-confirm-no").addEventListener("click", () => {
@@ -464,7 +500,19 @@
 
     // Step Next Buttons
     $("#btn-step2-next").addEventListener("click", () => {
-      if (state.bungalow) showStep(3, "forward");
+      if (!state.bungalow || state.bungalowStatus.has(state.bungalow)) return;
+      if (state.attending === "No") {
+        $("#dialog-no-body").innerHTML =
+          "Once you confirm <strong>No</strong> for <strong>Bungalow " + escapeHtml(state.bungalow) +
+          "</strong>, it will show in <strong>red (Not Coming)</strong> for others and you won't be able to enter again from this device.";
+        if (typeof dialogNo.showModal === "function") {
+          dialogNo.showModal();
+        } else {
+          handleDeclineConfirmed();
+        }
+      } else {
+        showStep(3, "forward");
+      }
     });
 
     $("#btn-step3-next").addEventListener("click", () => {
@@ -570,13 +618,27 @@
     $("#btn-submit").addEventListener("click", handleSubmitRSVP);
   }
 
+  function renderDeclinedCard(bungalow) {
+    const el = $("#declined-text");
+    if (!el) return;
+    if (bungalow && bungalow !== "-") {
+      el.innerHTML =
+        "Thank you for letting us know! <strong>Bungalow " + escapeHtml(bungalow) +
+        "</strong> has been marked as <strong>Not Coming</strong> and you won't need to fill the form again.";
+    } else {
+      el.textContent =
+        "Thank you for letting us know. Your response has been recorded and you won't need to fill the form again.";
+    }
+  }
+
   async function handleDeclineConfirmed() {
+    const code = state.bungalow || "-";
     const record = {
       id: "rsvp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
       timestamp: new Date().toISOString(),
       attending: "No",
-      bungalow: "-",
-      block: "-",
+      bungalow: code,
+      block: code !== "-" ? code.charAt(0) : "-",
       adults: 0,
       children: 0,
       totalGuests: 0,
@@ -590,6 +652,8 @@
       deviceId: getDeviceId()
     };
 
+    if (code !== "-") state.bungalowStatus.set(code, "No");
+    renderDeclinedCard(code);
     setLockStatus("declined");
     saveLocalRecord(record);
     localStorage.setItem(STORAGE_KEY_RECORD, JSON.stringify({ record, synced: false }));
@@ -638,14 +702,14 @@
       submitBtn.querySelector(".spinner").hidden = true;
       errEl.textContent = cloudRes.message || "This bungalow has already submitted an RSVP.";
       errEl.hidden = false;
-      state.takenBungalows.add(state.bungalow);
+      state.bungalowStatus.set(state.bungalow, "Yes");
       return;
     }
 
     saveLocalRecord(record);
     setLockStatus("submitted");
     localStorage.setItem(STORAGE_KEY_RECORD, JSON.stringify({ record, synced: cloudRes.synced }));
-    state.takenBungalows.add(state.bungalow);
+    state.bungalowStatus.set(state.bungalow, "Yes");
 
     renderConfirmedTicket(record, cloudRes.synced);
     showStep("confirmed", "forward");
@@ -803,6 +867,12 @@
     // Enforce lockout if this device already responded
     const status = getLockStatus();
     if (status === "declined") {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORD) || "{}");
+        if (saved && saved.record) renderDeclinedCard(saved.record.bungalow);
+      } catch {
+        // Keep default thank-you copy
+      }
       showStep("declined", "forward");
     } else if (status === "submitted") {
       try {
